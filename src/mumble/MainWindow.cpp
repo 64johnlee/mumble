@@ -3699,24 +3699,23 @@ void MainWindow::serverDisconnected(QAbstractSocket::SocketError err, QString re
 			QString selfSignedNote;
 			if (bSelfSigned) {
 				selfSignedNote =
-					tr("<p>This server is using a self-signed certificate. Self-signed certificates "
-					   "are not issued by a trusted authority, which is why this warning appears. "
-					   "If you trust this server, you can safely accept the certificate &mdash; "
-					   "Mumble will remember it for future connections. If you are the server "
-					   "administrator, consider obtaining a free trusted certificate from "
-					   "Let's Encrypt (https://letsencrypt.org).</p>");
+					QString("<p>%1</p>").arg(
+						tr("This server is using a self-signed certificate. Self-signed certificates "
+						   "are not issued by a trusted authority, which is why this warning appears. "
+						   "If you trust this server, you can safely accept the certificate. "
+						   "Mumble will remember it for future connections. If you are the server "
+						   "administrator, consider obtaining a trusted certificate from a certificate authority."));
 			}
 
-			QMessageBox qmb(QMessageBox::Warning, QLatin1String("Mumble"),
-							tr("<p>%1</p><ul>%2</ul><p>The specific errors with this certificate are:</p><ol>%3</ol>"
-							   "%4"
-							   "<p>Do you wish to accept this certificate anyway?<br />(It will also be stored so you "
-							   "won't be asked this again.)</p>")
-								.arg(basereason)
-								.arg(digests_section)
-								.arg(qsl.join(QString()))
-								.arg(selfSignedNote),
-							QMessageBox::Yes | QMessageBox::No, this);
+			QString msgText =
+				QString("<p>%1</p><ul>%2</ul><p>%3</p><ol>%4</ol>%5<p>%6</p>")
+					.arg(basereason)
+					.arg(digests_section)
+					.arg(tr("The specific errors with this certificate are:"))
+					.arg(qsl.join(QString()))
+					.arg(selfSignedNote)
+					.arg(tr("Do you wish to accept this certificate anyway?") + QLatin1String("<br />") + tr("(It will also be stored so you won't be asked this again.)"));
+			QMessageBox qmb(QMessageBox::Warning, QLatin1String("Mumble"), msgText, QMessageBox::Yes | QMessageBox::No, this);
 
 			qmb.setDefaultButton(QMessageBox::No);
 			qmb.setEscapeButton(QMessageBox::No);
